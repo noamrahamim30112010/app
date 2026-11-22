@@ -1,39 +1,165 @@
 package com.katza.myfirstappnoam98;
 
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
-import android.widget.Toast;
-
-import androidx.activity.EdgeToEdge;
+import android.widget.EditText;
+import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import java.util.Random;
 
-public class MainActivity extends AppCompatActivity  implements View
+public class MainActivity extends AppCompatActivity {
 
-        .OnClickListener{
+    EditText etGuess;
+
+    Button btnCheck, btnNewGame;
+    Button btnPlus, btnMinus, btnPlus10, btnMinus10;
+
+    TextView tvMessage, tvCounter, tvHistory;
+
+    int secretNumber;
+    int counter;
+    String history;
+
+    Random random = new Random();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-        Button btnIsrael = findViewById(R.id.btnIsrael);
-        btnIsrael.setOnClickListener(this);
+
+        etGuess = findViewById(R.id.etGuess);
+
+        btnCheck = findViewById(R.id.btnCheck);
+        btnNewGame = findViewById(R.id.btnNewGame);
+
+        btnPlus = findViewById(R.id.btnPlus);
+        btnMinus = findViewById(R.id.btnMinus);
+        btnPlus10 = findViewById(R.id.btnPlus10);
+        btnMinus10 = findViewById(R.id.btnMinus10);
+
+        tvMessage = findViewById(R.id.tvMessage);
+        tvCounter = findViewById(R.id.tvCounter);
+        tvHistory = findViewById(R.id.tvHistory);
+
+        newGame();
+
+        btnPlus.setOnClickListener(v -> changeNumber(1));
+        btnMinus.setOnClickListener(v -> changeNumber(-1));
+
+        btnPlus10.setOnClickListener(v -> changeNumber(10));
+        btnMinus10.setOnClickListener(v -> changeNumber(-10));
+
+        btnCheck.setOnClickListener(v -> checkGuess());
+        btnNewGame.setOnClickListener(v -> newGame());
     }
 
-    @Override
-    public void onClick(View view) {
-        int viewId= view.getId();
+    public void changeNumber(int amount) {
 
-        if (viewId==R.id.btnIsrael)
-            Toast.makeText(this, "Isreal", Toast.LENGTH_SHORT).show();
+        int number;
+
+        try {
+            number = Integer.parseInt(etGuess.getText().toString());
+        } catch (NumberFormatException e) {
+            number = 50;
+        }
+
+        if (number > 100) {
+            number = 100;
+        }
+
+        if (number < 1) {
+            number = 1;
+        }
+
+        number = number + amount;
+
+        if (number > 100) {
+            number = 100;
+        }
+
+        if (number < 1) {
+            number = 1;
+        }
+
+        etGuess.setText("" + number);
+    }
+
+    public void checkGuess() {
+
+        String input = etGuess.getText().toString();
+
+        if (input.isEmpty()) {
+            tvMessage.setText("יש להכניס מספר");
+            return;
+        }
+
+        int guess;
+
+        try {
+            guess = Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            tvMessage.setText("יש להכניס מספר חוקי");
+            return;
+        }
+
+        if (guess < 1 || guess > 100) {
+            tvMessage.setText("יש להכניס מספר בין 1 ל-100");
+            return;
+        }
+
+        counter++;
+
+        tvCounter.setText("מספר ניסיונות: " + counter);
+
+        if (history.isEmpty()) {
+            history = "" + guess;
+        } else {
+            history = history + ", " + guess;
+        }
+
+        tvHistory.setText("היסטוריית ניחושים:\n" + history);
+
+        if (guess > secretNumber) {
+
+            tvMessage.setText("המספר גדול מדי, נסה מספר קטן יותר ⬇️");
+
+        } else if (guess < secretNumber) {
+
+            tvMessage.setText("המספר קטן מדי, נסה מספר גדול יותר ⬆️");
+
+        } else {
+
+            tvMessage.setText("כל הכבוד! גילית את המספר הנכון ב-"
+                    + counter + " ניסיונות!");
+
+            btnCheck.setEnabled(false);
+            etGuess.setEnabled(false);
+
+            btnPlus.setEnabled(false);
+            btnMinus.setEnabled(false);
+            btnPlus10.setEnabled(false);
+            btnMinus10.setEnabled(false);
+        }
+    }
+
+    public void newGame() {
+
+        secretNumber = random.nextInt(100) + 1;
+
+        counter = 0;
+        history = "";
+
+        etGuess.setText("50");
+        tvMessage.setText("בהצלחה!");
+        tvCounter.setText("מספר ניסיונות: 0");
+        tvHistory.setText("היסטוריית ניחושים:");
+
+        btnCheck.setEnabled(true);
+        etGuess.setEnabled(true);
+
+        btnPlus.setEnabled(true);
+        btnMinus.setEnabled(true);
+        btnPlus10.setEnabled(true);
+        btnMinus10.setEnabled(true);
     }
 }
