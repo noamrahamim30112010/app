@@ -52,7 +52,7 @@ public class MainActivity extends AppCompatActivity {
         btnCheck.setOnClickListener(v -> checkGuess());
         btnNewGame.setOnClickListener(v -> newGame());
     }
-
+//for commit
     public void changeNumber(int amount) {
 
         int number;
