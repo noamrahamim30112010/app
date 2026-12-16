@@ -133,6 +133,15 @@
         android:layout_marginTop="20dp"
         android:layout_marginBottom="20dp"/>
 
+    <ImageView
+        android:id="@+id/imgWin"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:src="@drawable/img"
+        android:contentDescription="תמונת ניצחון"
+        android:visibility="gone"
+        android:layout_marginBottom="10dp"/>
+
     <Button
         android:id="@+id/btnNewGame"
         android:layout_width="match_parent"

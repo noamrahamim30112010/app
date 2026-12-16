@@ -4,6 +4,9 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.ImageView;
+import android.view.View;
+import android.util.Log;
 import androidx.appcompat.app.AppCompatActivity;
 import java.util.Random;
 
@@ -15,6 +18,8 @@ public class MainActivity extends AppCompatActivity {
     Button btnPlus, btnMinus, btnPlus10, btnMinus10;
 
     TextView tvMessage, tvCounter, tvHistory;
+
+    ImageView imgWin;
 
     int secretNumber;
     int counter;
@@ -41,6 +46,8 @@ public class MainActivity extends AppCompatActivity {
         tvCounter = findViewById(R.id.tvCounter);
         tvHistory = findViewById(R.id.tvHistory);
 
+        imgWin = findViewById(R.id.imgWin);
+
         newGame();
 
         btnPlus.setOnClickListener(v -> changeNumber(1));
@@ -52,7 +59,7 @@ public class MainActivity extends AppCompatActivity {
         btnCheck.setOnClickListener(v -> checkGuess());
         btnNewGame.setOnClickListener(v -> newGame());
     }
-//for commit
+
     public void changeNumber(int amount) {
 
         int number;
@@ -119,18 +126,31 @@ public class MainActivity extends AppCompatActivity {
 
         tvHistory.setText("היסטוריית ניחושים:\n" + history);
 
+        int distance = Math.abs(secretNumber - guess);
+        String hint;
+
+        if (distance <= 5) {
+            hint = "🔥 חם מאוד";
+        } else if (distance <= 15) {
+            hint = "🌡️ חם";
+        } else {
+            hint = "❄️ קר";
+        }
+
         if (guess > secretNumber) {
 
-            tvMessage.setText("המספר גדול מדי, נסה מספר קטן יותר ⬇️");
+            tvMessage.setText("המספר גדול מדי, נסה מספר קטן יותר ⬇️\n" + hint);
 
         } else if (guess < secretNumber) {
 
-            tvMessage.setText("המספר קטן מדי, נסה מספר גדול יותר ⬆️");
+            tvMessage.setText("המספר קטן מדי, נסה מספר גדול יותר ⬆️\n" + hint);
 
         } else {
 
             tvMessage.setText("כל הכבוד! גילית את המספר הנכון ב-"
                     + counter + " ניסיונות!");
+
+            imgWin.setVisibility(View.VISIBLE);
 
             btnCheck.setEnabled(false);
             etGuess.setEnabled(false);
@@ -146,6 +166,8 @@ public class MainActivity extends AppCompatActivity {
 
         secretNumber = random.nextInt(100) + 1;
 
+        Log.d("GuessGame", "Secret number: " + secretNumber);
+
         counter = 0;
         history = "";
 
@@ -153,6 +175,8 @@ public class MainActivity extends AppCompatActivity {
         tvMessage.setText("בהצלחה!");
         tvCounter.setText("מספר ניסיונות: 0");
         tvHistory.setText("היסטוריית ניחושים:");
+
+        imgWin.setVisibility(View.GONE);
 
         btnCheck.setEnabled(true);
         etGuess.setEnabled(true);
